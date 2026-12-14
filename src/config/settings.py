@@ -121,3 +121,4 @@ SPECTACULAR_SETTINGS = {
     "DESCRIPTION": "E-commerce Management Platform backend APIs.",
     "VERSION": "1.0.0",
 }
+AUTH_USER_MODEL = "accounts.User"
