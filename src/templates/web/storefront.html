@@ -1,0 +1,65 @@
+{% extends "web/base.html" %}
+{% block title %}Storefront - CommerceHub{% endblock %}
+{% block content %}
+<section class="page-heading">
+    <div>
+        <p class="eyebrow">CommerceHub store</p>
+        <h1>Find something useful.</h1>
+        <p>Browse the catalogue, add items to your cart, and track your orders in one place.</p>
+    </div>
+    {% if cart_summary %}
+    <a class="button secondary" href="{% url 'web-cart' %}">View cart · {{ cart_summary.total }}</a>
+    {% endif %}
+</section>
+
+<form class="panel form-grid" method="get" style="margin-bottom:20px;">
+    <label>Search products
+        <input type="search" name="q" value="{{ query }}" placeholder="Name, SKU, or description" />
+    </label>
+    <label>Category
+        <select name="category">
+            <option value="">All categories</option>
+            {% for cat in categories %}
+            <option value="{{ cat.slug }}" {% if cat.slug == selected_category %}selected{% endif %}>{{ cat.name }}</option>
+            {% endfor %}
+        </select>
+    </label>
+    <div class="form-actions" style="grid-column:1/-1;margin-top:0;">
+        <button type="submit">Search catalogue</button>
+        {% if query or selected_category %}<a href="{% url 'web-storefront' %}">Clear filters</a>{% endif %}
+    </div>
+</form>
+
+<div class="grid product-grid">
+    {% for p in products %}
+    <article class="card product-card">
+        <p class="eyebrow">{{ p.category.name }}</p>
+        <h2>{{ p.name }}</h2>
+        <p class="muted"><small>SKU {{ p.sku }}</small></p>
+        <p>{{ p.description }}</p>
+        <p class="product-price">{{ p.price }}</p>
+        <p class="muted">Available: {% if p.stock_item %}{{ p.stock_item.available_quantity }}{% else %}0{% endif %}</p>
+        {% if user.is_authenticated %}
+        <form method="post" action="{% url 'web-cart' %}">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="upsert_item" />
+            <input type="hidden" name="product_id" value="{{ p.id }}" />
+            <div class="form-actions">
+                <label>Quantity
+                    <input type="number" name="quantity" value="1" min="1" max="{{ p.stock_item.available_quantity|default:0 }}" />
+                </label>
+                <button type="submit">Add to cart</button>
+            </div>
+        </form>
+        {% else %}
+        <a class="button" href="{% url 'web-login' %}">Sign in to shop</a>
+        {% endif %}
+    </article>
+    {% empty %}
+    <div class="panel">
+        <h2>No matching products</h2>
+        <p>Try a different search or clear the category filter.</p>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

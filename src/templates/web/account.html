@@ -1,0 +1,108 @@
+{% extends "web/base.html" %}
+{% block title %}Your account - CommerceHub{% endblock %}
+{% block content %}
+<section class="page-heading">
+    <div>
+        <p class="eyebrow">Your account</p>
+        <h1>Profile &amp; addresses</h1>
+        <p>Keep your contact details and delivery addresses up to date.</p>
+    </div>
+</section>
+
+<section class="panel">
+    <h2>Security</h2>
+    <form method="post">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="change_password" />
+        <div class="form-grid">
+            <label>Current password
+                <input type="password" name="old_password" autocomplete="current-password" required />
+            </label>
+            <label>New password
+                <input type="password" name="new_password" autocomplete="new-password" minlength="8" required />
+            </label>
+        </div>
+        <div class="form-actions"><button type="submit">Update password</button></div>
+    </form>
+</section>
+
+<section class="panel">
+    <h2>Profile</h2>
+    <form method="post">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="update_profile" />
+        <div class="form-grid">
+            <label>First name
+                <input name="first_name" value="{{ user.first_name }}" autocomplete="given-name" />
+            </label>
+            <label>Last name
+                <input name="last_name" value="{{ user.last_name }}" autocomplete="family-name" />
+            </label>
+            <label>Email
+                <input type="email" name="email" value="{{ user.email }}" autocomplete="email" required />
+            </label>
+            <label>Phone
+                <input type="tel" name="phone" value="{{ user.phone }}" autocomplete="tel" />
+            </label>
+        </div>
+        <div class="form-actions"><button type="submit">Save profile</button></div>
+    </form>
+</section>
+
+<section class="panel">
+    <h2>Saved addresses</h2>
+    {% for address in addresses %}
+    <article class="card" style="margin:12px 0;box-shadow:none;">
+        <strong>{{ address.full_name }}</strong>
+        {% if address.label %}<span class="status">{{ address.label }}</span>{% endif %}
+        <p>{{ address.line1 }}{% if address.line2 %}, {{ address.line2 }}{% endif %}<br />
+            {{ address.city }}, {{ address.state }} {{ address.postal_code }} · {{ address.country }}<br />
+            {{ address.phone }}</p>
+        <form method="post">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="remove_address" />
+            <input type="hidden" name="address_id" value="{{ address.id }}" />
+            <button class="secondary" type="submit">Remove address</button>
+        </form>
+    </article>
+    {% empty %}
+    <p class="muted">No saved addresses yet. Add one below to check out.</p>
+    {% endfor %}
+
+    <h3>Add an address</h3>
+    <form method="post">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="add_address" />
+        <div class="form-grid">
+            <label>Label
+                <input name="label" placeholder="Home, Office..." />
+            </label>
+            <label>Full name
+                <input name="full_name" required />
+            </label>
+            <label>Phone
+                <input name="phone" type="tel" required />
+            </label>
+            <label>Address line 1
+                <input name="line1" autocomplete="address-line1" required />
+            </label>
+            <label>Address line 2
+                <input name="line2" autocomplete="address-line2" />
+            </label>
+            <label>City
+                <input name="city" autocomplete="address-level2" required />
+            </label>
+            <label>State
+                <input name="state" autocomplete="address-level1" required />
+            </label>
+            <label>Postal code
+                <input name="postal_code" autocomplete="postal-code" required />
+            </label>
+            <label>Country
+                <input name="country" value="India" autocomplete="country-name" required />
+            </label>
+        </div>
+        <div class="form-actions"><button type="submit">Save address</button></div>
+    </form>
+</section>
+{% endblock %}

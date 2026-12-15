@@ -1,0 +1,89 @@
+{% extends "web/base.html" %}
+{% block title %}Inventory - CommerceHub{% endblock %}
+{% block content %}
+<section class="page-heading">
+    <div>
+        <p class="eyebrow">Store operations</p>
+        <h1>Inventory</h1>
+        <p>Adjust stock with a reason. Every change is recorded in the movement ledger.</p>
+    </div>
+    <a class="button secondary" href="{% url 'web-admin-dashboard' %}">Back to dashboard</a>
+</section>
+
+<section class="panel">
+    <h2>Record a stock adjustment</h2>
+    <form method="post">
+        {% csrf_token %}
+        <div class="form-grid">
+            <label>Product
+                <select name="product_id" required>
+                    <option value="">Choose a product</option>
+                    {% for product in products %}
+                    <option value="{{ product.id }}">{{ product.name }} · {{ product.sku }}</option>
+                    {% endfor %}
+                </select>
+            </label>
+            <label>Quantity change
+                <input type="number" name="quantity_delta" placeholder="e.g. 10 or -2" required />
+            </label>
+            <label style="grid-column:1/-1;">Reason / note
+                <input type="text" name="note" maxlength="255" placeholder="Restock, damaged units, stock count..." />
+            </label>
+        </div>
+        <div class="form-actions">
+            <button type="submit">Save adjustment</button>
+            <span class="muted">Use a positive number to add stock, negative to remove it.</span>
+        </div>
+    </form>
+</section>
+
+<section class="panel">
+    <h2>Current stock</h2>
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr><th>Product</th><th>SKU</th><th>On hand</th><th>Reserved</th><th>Available</th><th>Low-stock threshold</th></tr>
+            </thead>
+            <tbody>
+                {% for item in stock_items %}
+                <tr>
+                    <td>{{ item.product.name }}</td>
+                    <td>{{ item.product.sku }}</td>
+                    <td>{{ item.quantity_on_hand }}</td>
+                    <td>{{ item.quantity_reserved }}</td>
+                    <td>{{ item.available_quantity }}</td>
+                    <td>{{ item.low_stock_threshold }}</td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="6" class="muted">No inventory records yet.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section class="panel">
+    <h2>Recent stock movements</h2>
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr><th>When</th><th>Product</th><th>Reason</th><th>On-hand change</th><th>Reserved change</th><th>By</th></tr>
+            </thead>
+            <tbody>
+                {% for movement in movements %}
+                <tr>
+                    <td>{{ movement.created_at|date:"M j, Y H:i" }}</td>
+                    <td>{{ movement.stock_item.product.sku }}</td>
+                    <td>{{ movement.get_reason_display }}</td>
+                    <td>{{ movement.on_hand_delta }}</td>
+                    <td>{{ movement.reserved_delta }}</td>
+                    <td>{{ movement.actor.username|default:"System" }}</td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="6" class="muted">No stock movements recorded yet.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

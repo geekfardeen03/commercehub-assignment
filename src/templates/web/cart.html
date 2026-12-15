@@ -1,0 +1,90 @@
+{% extends "web/base.html" %}
+{% block title %}Cart & Checkout - CommerceHub{% endblock %}
+{% block content %}
+<h2>Shopping Cart</h2>
+<table>
+    <thead>
+        <tr>
+            <th>SKU</th>
+            <th>Product</th>
+            <th>Unit Price</th>
+            <th>Qty</th>
+            <th>Line Total</th>
+            <th>Action</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for item in summary.items %}
+        <tr>
+            <td>{{ item.sku }}</td>
+            <td>{{ item.name }}</td>
+            <td>{{ item.unit_price }}</td>
+            <td>
+                <form method="post" style="display:inline;" data-auto-submit-on-change>
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="upsert_item" />
+                    <input type="hidden" name="product_id" value="{{ item.product_id }}" />
+                    <input type="number" name="quantity" value="{{ item.quantity }}" min="0" required
+                        aria-label="Quantity for {{ item.name }}" style="width:90px;" />
+                </form>
+            </td>
+            <td>{{ item.line_total }}</td>
+            <td>
+                <form method="post" style="display:inline;">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="remove_item" />
+                    <input type="hidden" name="item_id" value="{{ item.id }}" />
+                    <button type="submit" class="secondary">Remove</button>
+                </form>
+            </td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="6">Your cart is empty.</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<form method="post" style="margin-top:14px;">
+    {% csrf_token %}
+    <input type="hidden" name="action" value="apply_coupon" />
+    <label>Coupon Code: <input type="text" name="coupon_code" value="{{ summary.coupon_code|default:'' }}" /></label>
+    <button type="submit" class="secondary">Apply Coupon</button>
+</form>
+
+<p style="margin-top:12px;">
+    <strong>Subtotal:</strong> {{ summary.subtotal }} |
+    <strong>Discount:</strong> {{ summary.discount }} |
+    <strong>Final Total:</strong> {{ summary.total }}
+</p>
+
+<h3>Checkout</h3>
+<form method="post">
+    {% csrf_token %}
+    <input type="hidden" name="action" value="checkout" />
+    <p>
+        <label>Shipping Address:
+            <select name="shipping_address_id" required>
+                {% for addr in addresses %}
+                <option value="{{ addr.id }}">{{ addr.full_name }} — {{ addr.line1 }}, {{ addr.city }}</option>
+                {% empty %}
+                <option value="">No saved address yet</option>
+                {% endfor %}
+            </select>
+        </label>
+    </p>
+    {% if not addresses %}
+    <p class="muted">Add a delivery address in <a href="{% url 'web-account' %}">your account</a> before checkout.</p>
+    {% endif %}
+    <input type="hidden" name="idempotency_key" value="{{ checkout_idempotency_key }}" />
+    <p class="muted">Checkout is protected against creating duplicate orders if you retry.</p>
+    <button type="submit">Place Order</button>
+</form>
+<script>
+    document.querySelectorAll("[data-auto-submit-on-change]").forEach((form) => {
+        const quantity = form.querySelector('input[name="quantity"]');
+        quantity.addEventListener("change", () => form.requestSubmit());
+    });
+</script>
+{% endblock %}

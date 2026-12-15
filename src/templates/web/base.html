@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{% block title %}CommerceHub{% endblock %}</title>
+    <style>
+        :root {
+            color-scheme: light;
+            --ink: #172033;
+            --muted: #64748b;
+            --line: #e2e8f0;
+            --surface: #fff;
+            --canvas: #f5f7fb;
+            --brand: #155eef;
+            --brand-dark: #1249bd;
+            --success: #067647;
+            --danger: #b42318;
+            --radius: 14px;
+            --shadow: 0 8px 26px rgb(15 23 42 / 6%);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            margin: 0;
+            background: var(--canvas);
+            color: var(--ink);
+            font: 15px/1.55 Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        }
+
+        .shell {
+            width: min(1180px, calc(100% - 32px));
+            margin: 0 auto;
+        }
+
+        .topbar {
+            background: var(--surface);
+            border-bottom: 1px solid var(--line);
+        }
+
+        nav {
+            min-height: 68px;
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        nav a,
+        .nav-button {
+            text-decoration: none;
+            color: var(--muted);
+            font: inherit;
+            font-weight: 650;
+        }
+
+        .brand {
+            margin-right: 14px;
+            color: var(--ink);
+            font-size: 19px;
+            font-weight: 800;
+            letter-spacing: -.04em;
+        }
+
+        .nav-link {
+            padding: 8px 10px;
+            border-radius: 8px;
+        }
+
+        .nav-link:hover,
+        nav a:hover {
+            background: #f1f5f9;
+            color: var(--brand);
+        }
+
+        .nav-user {
+            margin-left: auto;
+            color: var(--muted);
+        }
+
+        .nav-form {
+            display: inline;
+            margin: 0;
+        }
+
+        .nav-button {
+            padding: 8px 10px;
+            border: 0;
+            background: transparent;
+            cursor: pointer;
+        }
+
+        main {
+            padding: 32px 0 56px;
+        }
+
+        h1,
+        h2,
+        h3 {
+            margin: 0 0 12px;
+            line-height: 1.2;
+            letter-spacing: -.025em;
+        }
+
+        h1 {
+            font-size: clamp(28px, 4vw, 38px);
+        }
+
+        h2 {
+            font-size: 25px;
+        }
+
+        h3 {
+            margin-top: 28px;
+            font-size: 19px;
+        }
+
+        p {
+            color: var(--muted);
+        }
+
+        a {
+            color: var(--brand);
+        }
+
+        .page-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .eyebrow {
+            margin: 0 0 6px;
+            color: var(--brand);
+            font-size: 12px;
+            font-weight: 750;
+            letter-spacing: .1em;
+            text-transform: uppercase;
+        }
+
+        .muted {
+            color: var(--muted);
+        }
+
+        .panel,
+        .card {
+            border: 1px solid var(--line);
+            border-radius: var(--radius);
+            background: var(--surface);
+            box-shadow: var(--shadow);
+        }
+
+        .panel {
+            padding: 20px;
+            margin-top: 20px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
+            gap: 14px;
+        }
+
+        .card {
+            padding: 18px;
+        }
+
+        .metric-label {
+            color: var(--muted);
+            font-size: 13px;
+            font-weight: 650;
+        }
+
+        .metric-value {
+            display: block;
+            margin-top: 8px;
+            font-size: 25px;
+            font-weight: 800;
+            letter-spacing: -.04em;
+        }
+
+        .msg {
+            padding: 12px 15px;
+            border: 1px solid #bfdbfe;
+            border-radius: 10px;
+            margin: 18px 0 0;
+            background: #eff6ff;
+            color: #1e40af;
+        }
+
+        .msg.error {
+            border-color: #fecdca;
+            background: #fef3f2;
+            color: var(--danger);
+        }
+
+        .msg.success {
+            border-color: #abefc6;
+            background: #ecfdf3;
+            color: var(--success);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+
+        th,
+        td {
+            border-bottom: 1px solid var(--line);
+            padding: 12px 10px;
+            text-align: left;
+            vertical-align: middle;
+        }
+
+        th {
+            color: var(--muted);
+            font-size: 12px;
+            font-weight: 750;
+            letter-spacing: .04em;
+            text-transform: uppercase;
+        }
+
+        tr:last-child td {
+            border-bottom: 0;
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+        }
+
+        .product-grid {
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        }
+
+        .product-card h2 {
+            font-size: 18px;
+        }
+
+        .product-price {
+            color: var(--ink);
+            font-size: 20px;
+            font-weight: 800;
+        }
+
+        button,
+        .button {
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            min-height: 40px;
+            padding: 9px 14px;
+            border: 1px solid var(--brand);
+            border-radius: 9px;
+            background: var(--brand);
+            color: #fff;
+            font: inherit;
+            font-weight: 700;
+            text-decoration: none;
+            transition: background .15s ease, transform .15s ease;
+        }
+
+        button:hover,
+        .button:hover {
+            background: var(--brand-dark);
+            color: #fff;
+            transform: translateY(-1px);
+        }
+
+        button.secondary {
+            border-color: var(--line);
+            background: #fff;
+            color: var(--ink);
+        }
+
+        button.secondary:hover {
+            background: #f8fafc;
+            color: var(--ink);
+        }
+
+        .button.secondary {
+            border-color: var(--line);
+            background: #fff;
+            color: var(--ink);
+        }
+
+        .danger {
+            border-color: #fecdca;
+            background: #fff;
+            color: var(--danger);
+        }
+
+        input,
+        select,
+        textarea {
+            width: 100%;
+            min-height: 42px;
+            padding: 9px 11px;
+            border: 1px solid #cbd5e1;
+            border-radius: 9px;
+            background: #fff;
+            color: var(--ink);
+            font: inherit;
+        }
+
+        input[type="number"] {
+            width: 90px;
+        }
+
+        label {
+            display: grid;
+            gap: 6px;
+            color: #344054;
+            font-size: 13px;
+            font-weight: 650;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 14px;
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            margin-top: 16px;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 4px 9px;
+            border-radius: 999px;
+            background: #f1f5f9;
+            color: #334155;
+            font-size: 12px;
+            font-weight: 750;
+            white-space: nowrap;
+        }
+
+        .status-confirmed,
+        .status-delivered,
+        .status-succeeded {
+            background: #dcfae6;
+            color: #067647;
+        }
+
+        .status-pending,
+        .status-initiated {
+            background: #fef0c7;
+            color: #93370d;
+        }
+
+        .status-cancelled,
+        .status-failed,
+        .status-payment_failed {
+            background: #fee4e2;
+            color: #b42318;
+        }
+
+        @media (max-width: 700px) {
+            nav {
+                padding: 12px 0;
+            }
+
+            .brand {
+                width: 100%;
+            }
+
+            .nav-user {
+                width: 100%;
+                margin-left: 0;
+            }
+
+            .page-heading {
+                display: block;
+            }
+
+            .page-heading .button {
+                margin-top: 12px;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .panel {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <header class="topbar">
+        <div class="shell">
+            <nav aria-label="Main navigation">
+                <a class="brand" href="{% url 'web-storefront' %}">CommerceHub</a>
+                <a class="nav-link" href="{% url 'web-storefront' %}">Shop</a>
+                {% if user.is_authenticated %}
+                <a class="nav-link" href="{% url 'web-cart' %}">Cart</a>
+                <a class="nav-link" href="{% url 'web-orders' %}">Orders</a>
+                <a class="nav-link" href="{% url 'web-account' %}">Account</a>
+                {% if user.is_admin_staff %}
+                <a class="nav-link" href="{% url 'web-admin-dashboard' %}">Admin</a>
+                <a class="nav-link" href="/api/docs/" target="_blank" rel="noopener">API docs</a>
+                {% endif %}
+                {% endif %}
+                <span class="nav-user">
+                    {% if user.is_authenticated %}
+                    {{ user.username }} · {% if user.is_superuser %}Super Admin{% else %}{{ user.get_role_display }}{% endif %}
+                    <form class="nav-form" method="post" action="{% url 'web-logout' %}">
+                        {% csrf_token %}
+                        <button class="nav-button" type="submit">Sign out</button>
+                    </form>
+                    {% else %}
+                    <a class="nav-link" href="{% url 'web-login' %}">Sign in</a>
+                    <a class="nav-link" href="{% url 'web-register' %}">Create account</a>
+                    {% endif %}
+                </span>
+            </nav>
+        </div>
+    </header>
+
+    <main class="shell">
+        {% for message in messages %}
+        <div class="msg {{ message.tags }}">{{ message }}</div>
+        {% endfor %}
+        {% block content %}{% endblock %}
+    </main>
+    <script>
+        document.querySelectorAll(".msg.success").forEach((message) => {
+            window.setTimeout(() => message.remove(), 5000);
+        });
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,25 @@
+{% extends "web/base.html" %}
+{% block title %}Login - CommerceHub{% endblock %}
+{% block content %}
+<div class="panel" style="max-width:480px;margin:32px auto;">
+    <p class="eyebrow">Welcome back</p>
+    <h1>Sign in</h1>
+    <p>Sign in to manage your cart and orders.</p>
+    <form method="post">
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ next }}" />
+        <div class="form-grid" style="grid-template-columns:1fr;">
+            <label>Username
+                <input type="text" name="username" autocomplete="username" required />
+            </label>
+            <label>Password
+                <input type="password" name="password" autocomplete="current-password" required />
+            </label>
+        </div>
+        <div class="form-actions">
+            <button type="submit">Sign in</button>
+            <a href="{% url 'web-register' %}">Create an account</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

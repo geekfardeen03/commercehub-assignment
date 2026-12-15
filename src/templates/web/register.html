@@ -1,0 +1,36 @@
+{% extends "web/base.html" %}
+{% block title %}Create account - CommerceHub{% endblock %}
+{% block content %}
+<div class="panel" style="max-width:600px;margin:24px auto;">
+    <p class="eyebrow">Get started</p>
+    <h1>Create your account</h1>
+    <p>Your account is created with the Customer role.</p>
+    <form method="post">
+        {% csrf_token %}
+        <div class="form-grid">
+            <label>Username
+                <input type="text" name="username" autocomplete="username" value="{{ form_data.username }}" required />
+            </label>
+            <label>Email
+                <input type="email" name="email" autocomplete="email" value="{{ form_data.email }}" required />
+            </label>
+            <label>First name
+                <input type="text" name="first_name" autocomplete="given-name" value="{{ form_data.first_name }}" />
+            </label>
+            <label>Last name
+                <input type="text" name="last_name" autocomplete="family-name" value="{{ form_data.last_name }}" />
+            </label>
+            <label>Phone
+                <input type="tel" name="phone" autocomplete="tel" value="{{ form_data.phone }}" />
+            </label>
+            <label>Password
+                <input type="password" name="password" autocomplete="new-password" minlength="8" required />
+            </label>
+        </div>
+        <div class="form-actions">
+            <button type="submit">Create account</button>
+            <a href="{% url 'web-login' %}">Already registered?</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

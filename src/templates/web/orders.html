@@ -1,0 +1,35 @@
+{% extends "web/base.html" %}
+{% block title %}Orders - CommerceHub{% endblock %}
+{% block content %}
+<h2>Orders</h2>
+<table>
+    <thead>
+        <tr>
+            <th>Order #</th>
+            <th>Status</th>
+            <th>Subtotal</th>
+            <th>Discount</th>
+            <th>Total</th>
+            <th>Created</th>
+            <th>Details</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for o in orders %}
+        <tr>
+            <td>{{ o.order_number }}</td>
+            <td>{{ o.status }}</td>
+            <td>{{ o.subtotal_amount }}</td>
+            <td>{{ o.discount_amount }}</td>
+            <td>{{ o.total_amount }}</td>
+            <td>{{ o.created_at }}</td>
+            <td><a href="{% url 'web-order-detail' o.id %}">View</a></td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="7">No orders yet.</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

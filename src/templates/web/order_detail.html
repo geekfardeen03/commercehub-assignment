@@ -1,0 +1,74 @@
+{% extends "web/base.html" %}
+{% block title %}Order {{ order.order_number }} - CommerceHub{% endblock %}
+{% block content %}
+<h2>Order {{ order.order_number }}</h2>
+<p><strong>Status:</strong> {{ order.status }} | <strong>Total:</strong> {{ order.total_amount }}</p>
+<p><strong>Shipping Snapshot:</strong> {{ order.shipping_full_name }}, {{ order.shipping_line1 }}, {{ order.shipping_city }}, {{ order.shipping_postal_code }}</p>
+
+<h3>Line Items (Price Snapshots)</h3>
+<table>
+    <thead>
+        <tr>
+            <th>SKU</th>
+            <th>Name</th>
+            <th>Unit Price</th>
+            <th>Qty</th>
+            <th>Line Total</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for item in order.items.all %}
+        <tr>
+            <td>{{ item.product_sku_snapshot }}</td>
+            <td>{{ item.product_name_snapshot }}</td>
+            <td>{{ item.unit_price_snapshot }}</td>
+            <td>{{ item.quantity }}</td>
+            <td>{{ item.line_total }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<h3>Simulated Payment</h3>
+<form method="post">
+    {% csrf_token %}
+    <input type="hidden" name="action" value="pay" />
+    <select name="outcome">
+        <option value="SUCCEEDED">Simulate Success</option>
+        <option value="FAILED">Simulate Failure</option>
+    </select>
+    <button type="submit">Submit Payment</button>
+</form>
+
+<h3>Cancel Order</h3>
+<form method="post">
+    {% csrf_token %}
+    <input type="hidden" name="action" value="cancel" />
+    <input type="text" name="reason" placeholder="Reason for cancellation" />
+    <button type="submit" class="secondary">Request Cancellation</button>
+</form>
+
+<h3>Status History</h3>
+<table>
+    <thead>
+        <tr>
+            <th>From</th>
+            <th>To</th>
+            <th>By</th>
+            <th>Reason</th>
+            <th>When</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for h in order.status_history.all %}
+        <tr>
+            <td>{{ h.from_status }}</td>
+            <td>{{ h.to_status }}</td>
+            <td>{{ h.changed_by.username|default:"system" }}</td>
+            <td>{{ h.reason }}</td>
+            <td>{{ h.changed_at }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}
